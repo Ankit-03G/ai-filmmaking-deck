@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Basics · Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--ink:#070708;--panel:#111114;--panel2:#17171b;--line:#26262e;--text:#f6f6f8;--mute:#9d9daa;--pink:#ff3d8b;--violet:#9b7bf2;
+--display:'Anton','Impact','Arial Narrow',sans-serif;--body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--text);font-family:var(--body);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--ink);overflow:hidden;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.slide::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:20;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%)}
+.grain{position:absolute;inset:-50%;z-index:21;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.gridov{position:absolute;inset:0;z-index:2;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:64px 64px;background-position:-1px -1px}
+.top{position:absolute;left:96px;right:96px;top:56px;display:flex;align-items:center;justify-content:space-between;z-index:30;transition:opacity .6s}
+.lock{display:flex;align-items:center;gap:22px}.lock img{height:40px;width:auto;display:block}.lock .x{font-family:var(--mono);font-size:22px;color:var(--mute)}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em}
+.top .meta{font-size:18px;color:var(--mute)}
+.foot{position:absolute;left:96px;right:96px;bottom:48px;display:flex;align-items:center;gap:28px;z-index:30;transition:opacity .6s}
+.foot .num{font-size:18px;color:var(--mute);white-space:nowrap}.foot .num b{color:var(--text);font-weight:500}
+.foot .bar{flex:1;height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}.foot .bar i{display:block;height:100%;background:var(--pink)}
+.foot .sect{font-size:18px;color:var(--pink);white-space:nowrap}
+h1,h2{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.88}
+.kick{font-size:22px;color:var(--pink);display:block;margin-bottom:22px}
+em{font-style:normal;color:var(--pink)}
+.hd{position:absolute;left:96px;right:96px;top:150px;z-index:5;display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+.hd h2{font-size:96px;white-space:nowrap}
+.hd p{font-size:24px;color:var(--mute);max-width:520px;line-height:1.4;text-align:right}
+.body{position:absolute;left:96px;right:96px;top:360px;bottom:130px;z-index:5}
+a{color:inherit;text-decoration:none}
+#hint{position:fixed;right:14px;bottom:10px;font:12px var(--mono);color:#555;z-index:99;letter-spacing:.06em}
+
+/* 1 title */
+.s1 .bg{position:absolute;inset:0;background:url(https://media.surgegrowth.io/m/org_32BUsbSNVqeiB0GM4mfw7arReAV/a22892cbf6d946b1a0dc72ac1d91ea6e/deckB-bg-title.jpg) 60% 50%/cover no-repeat;transform:scale(1.04);animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.1) translate(-1.5%,-1%)}}
+.s1 .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,7,8,.97) 0%,rgba(7,7,8,.86) 40%,rgba(7,7,8,.25) 74%,rgba(7,7,8,.05) 100%),linear-gradient(0deg,rgba(7,7,8,.9) 0%,rgba(7,7,8,0) 35%)}
+.s1 .copy{position:absolute;left:96px;top:180px;width:1100px;z-index:5}
+.s1 h1{font-size:210px}
+.s1 .sub{font-size:44px;line-height:1.25;color:#efeff4;margin-top:36px;font-weight:500}
+.s1 .sub b{color:var(--pink);font-weight:700}
+.chips{display:flex;gap:14px;margin-top:40px;flex-wrap:wrap}
+.chips span{border:1.5px solid rgba(255,255,255,.22);background:rgba(17,17,20,.72);border-radius:999px;padding:12px 24px;font-size:24px;font-weight:500}
+.chips span b{color:var(--pink)}
+.who{position:absolute;left:96px;bottom:118px;z-index:5;display:flex;align-items:center;gap:28px}
+.who img{width:150px;height:150px;border-radius:50%;object-fit:cover;border:4px solid var(--pink);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.who b{display:block;font-size:38px}.who span{font-size:20px;color:var(--mute)}
+
+/* 2 film */
+.s2 .bgblur{position:absolute;inset:-40px;background:url(https://media.surgegrowth.io/m/org_32BUsbSNVqeiB0GM4mfw7arReAV/209e5175498642658eb528230203d7ca/deck-poster-film.jpg) center/cover;filter:blur(40px) brightness(.28) saturate(1.2)}
+.s2 .player{position:absolute;left:96px;top:150px;width:1240px;height:698px;z-index:6;border-radius:22px;overflow:hidden;border:1.5px solid rgba(255,255,255,.16);box-shadow:0 40px 120px rgba(0,0,0,.7);background:#000;transition:left 1.2s cubic-bezier(.7,0,.2,1),top 1.2s cubic-bezier(.7,0,.2,1),width 1.2s cubic-bezier(.7,0,.2,1),height 1.2s cubic-bezier(.7,0,.2,1),border-radius 1.2s}
+.s2 .player video{width:100%;height:100%;display:block;object-fit:cover;cursor:pointer}
+.s2 .side{position:absolute;left:1390px;top:170px;width:434px;z-index:5;transition:transform 1.1s cubic-bezier(.7,0,.2,1),opacity .9s}
+.s2 h2{font-size:92px}
+.s2 .side p{font-size:28px;line-height:1.4;color:#d8d8e0;margin-top:26px}
+.facts{margin-top:34px;display:grid;border-top:1px solid rgba(255,255,255,.14)}
+.facts div{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.facts .k{font-size:17px;color:var(--mute)}.facts .v{font-family:var(--display);font-size:44px;line-height:1}
+.facts .v small{font-size:.5em;color:var(--pink);margin-left:6px;font-family:var(--mono);letter-spacing:.08em}
+.s2.full .player{left:0;top:0;width:1920px;height:1080px;border-radius:0}
+.s2.full .side{transform:translateX(640px);opacity:0}
+.s2.full .top,.s2.full .foot{opacity:0}
+.big-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;background:rgba(7,7,8,.55);border:3px solid #fff;display:grid;place-items:center;cursor:pointer;transition:opacity .4s}
+.big-play::before{content:"";margin-left:12px;border-left:46px solid #fff;border-top:28px solid transparent;border-bottom:28px solid transparent}
+.playing .big-play{opacity:0;pointer-events:none}
+.ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:18px;padding:22px 28px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);opacity:0;transition:opacity .4s}
+.player:hover .ctrl,.player.paused .ctrl,.s2.full .player .ctrl{opacity:1}
+.s2.full .player.idle .ctrl{opacity:0}
+.ctrl button{width:58px;height:58px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(17,17,20,.6);color:#fff;font:600 17px var(--mono);cursor:pointer;display:grid;place-items:center}
+.ctrl button.pp{width:70px;height:70px;background:var(--pink);border-color:var(--pink);font-size:24px}
+.ctrl .prog{flex:1;height:8px;background:rgba(255,255,255,.18);border-radius:4px;cursor:pointer;position:relative}
+.ctrl .prog i{position:absolute;left:0;top:0;bottom:0;background:var(--pink);border-radius:4px}
+.ctrl button.mz{font-size:26px;font-family:var(--body)}
+.ctrl .time{font:500 20px var(--mono);color:#ddd;min-width:150px;text-align:right}
+
+/* 3 goal */
+.s3 .bg{position:absolute;right:0;top:0;bottom:0;width:58%;background:url(https://media.surgegrowth.io/m/org_32BUsbSNVqeiB0GM4mfw7arReAV/f317508b0373413f977c58b137e3cc9f/deck-f_58.6.jpg) 40% 50%/cover}
+.s3 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 0%,rgba(7,7,8,.7) 35%,rgba(7,7,8,.1) 100%)}
+.s3 .copy{position:absolute;left:96px;top:165px;width:1150px;z-index:5}
+.s3 h2{font-size:140px}.s3 h2 span{display:block}.s3 h2 .ln2{margin-top:36px}
+.goal60{display:flex;align-items:center;gap:40px;margin-top:80px}
+.goal60 .num{font-family:var(--display);font-size:190px;line-height:.8;color:var(--pink);display:flex;align-items:baseline;white-space:nowrap}
+.goal60 .num small{font-size:.36em;color:var(--text);margin-left:14px;letter-spacing:.02em}
+.goal60 p{font-size:34px;line-height:1.3;color:#e8e8ee;max-width:560px}
+.win{margin-top:52px;border-left:5px solid var(--violet);padding:8px 0 8px 30px;max-width:900px}
+.win .mono{font-size:18px;color:#cdbbff}
+.win p{font-size:32px;line-height:1.35;margin-top:10px}
+
+/* 4 poll */
+.poll{display:flex;flex-direction:column;gap:28px;max-width:1300px}
+.opt{position:relative;display:flex;align-items:center;gap:30px;padding:30px 36px;border:1.5px solid var(--line);border-radius:22px;background:var(--panel);overflow:hidden;opacity:0;transform:translateX(-80px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.opt::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,61,139,.22),rgba(155,123,242,.1));transform:scaleX(0);transform-origin:left;transition:transform 1.3s cubic-bezier(.2,.8,.2,1) .25s}
+.opt .l{position:relative;width:76px;height:76px;border-radius:50%;border:2.5px solid var(--pink);display:grid;place-items:center;font-family:var(--display);font-size:42px;color:var(--pink);flex:none}
+.opt b{position:relative;font-size:46px;font-weight:600}
+.s4[data-step="1"] .o1,.s4[data-step="2"] .o1,.s4[data-step="3"] .o1,.s4[data-step="2"] .o2,.s4[data-step="3"] .o2,.s4[data-step="3"] .o3{opacity:1;transform:none}
+.s4[data-step="1"] .o1::before,.s4[data-step="2"] .o1::before,.s4[data-step="3"] .o1::before,.s4[data-step="2"] .o2::before,.s4[data-step="3"] .o2::before,.s4[data-step="3"] .o3::before{transform:scaleX(1)}
+.raise{position:absolute;right:96px;top:420px;z-index:5;font-size:120px;line-height:1;animation:wave 1.6s ease-in-out infinite;transform-origin:70% 90%}
+@keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(16deg)}75%{transform:rotate(-10deg)}}
+
+/* 5 setup */
+.cards2{display:grid;grid-template-columns:1fr 1.55fr;gap:30px;height:100%}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,border-color .3s}
+a.card:hover,.card a.shotlink:hover{border-color:var(--pink)}
+a.card:hover{transform:translateY(-6px)}
+.card .shot{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:22px;padding:28px;background:radial-gradient(600px 260px at 50% 115%,rgba(255,61,139,.16),transparent 70%),var(--panel2);border-bottom:1px solid var(--line)}
+.card .shot img{max-height:100%;max-width:100%;object-fit:contain;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.card .shot .shotlink{flex:1.25;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;border:2px solid transparent;border-radius:16px;transition:border-color .3s}
+.card .shot .hfimg{flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:center}
+.card .shot .or{font-family:var(--mono);font-size:18px;background:var(--pink);color:#0b0b0d;border-radius:999px;padding:6px 14px;flex:none}
+.card .b{padding:26px 32px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.card h3{display:flex;align-items:baseline;font-size:36px;font-weight:700}
+.card .n{font-family:var(--display);font-size:48px;color:var(--pink);line-height:1;margin-right:16px}
+.card p{font-size:23px;color:var(--mute);margin-top:8px;line-height:1.4}
+.go{font-family:var(--mono);font-size:17px;letter-spacing:.08em;border:1.5px solid var(--pink);color:var(--pink);border-radius:999px;padding:10px 18px;white-space:nowrap}
+.models{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.models span{font-family:var(--mono);font-size:15px;letter-spacing:.06em;border:1px solid rgba(155,123,242,.5);background:rgba(155,123,242,.12);border-radius:999px;padding:6px 14px}
+
+/* 6 connect */
+.s6 .hd h2{font-size:88px}
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:28px;height:540px}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px 32px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.col .lab{font-size:19px;color:var(--pink)}.col.hf .lab{color:var(--violet)}
+.col h3{font-size:34px;font-weight:700;line-height:1.15}
+.stp{display:grid;grid-template-columns:52px 1fr;gap:16px;align-items:start}
+.stp .k{font-family:var(--display);font-size:42px;line-height:.95;color:var(--pink)}
+.col.hf .stp .k{color:var(--violet)}
+.stp b{display:block;font-size:24px;line-height:1.3}
+.stp span{display:block;font-size:19px;color:var(--mute);line-height:1.4;margin-top:4px}
+.stp a.lk{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:16px;color:var(--pink);border-bottom:1.5px solid rgba(255,61,139,.5)}
+.col.hf a.lk{color:#cdbbff;border-color:rgba(155,123,242,.6)}
+.stp code{font-family:var(--mono);font-size:17px;background:rgba(255,255,255,.07);border-radius:6px;padding:2px 8px;color:#fff}
+.stp img{width:100%;max-height:120px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line);margin-top:10px}
+.tut{position:absolute;left:96px;right:96px;bottom:118px;height:150px;z-index:5;display:flex;align-items:center;gap:30px;background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:16px 22px;cursor:pointer}
+.tut:hover{border-color:var(--pink)}
+.tut .th{width:210px;height:118px;border-radius:12px;overflow:hidden;position:relative;flex:none}
+.tut .th img{width:100%;height:100%;object-fit:cover}
+.tut .th::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:36px;color:#fff;background:rgba(0,0,0,.35)}
+.tut b{font-size:30px}.tut span{display:block;font-size:20px;color:var(--mute);margin-top:6px}
+.lightbox{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center}
+.lightbox.on{display:flex}
+.lightbox video{width:1500px;max-height:860px;border-radius:16px;background:#000}
+.lightbox .x{position:absolute;right:60px;top:50px;font:600 22px var(--mono);border:1.5px solid #fff;border-radius:999px;padding:10px 20px;cursor:pointer}
+.s6 .hd{top:130px}.s6 .body{top:268px;bottom:222px}.s6 .conn{height:100%}.s6 .col{gap:12px;padding:22px 30px}.s6 .stp img{max-height:92px}.s6 .tut{height:110px;bottom:96px;padding:10px 18px}.s6 .tut .th{width:160px;height:90px}
+
+/* 7 kit */
+.kit{display:grid;grid-template-columns:440px 1fr;gap:44px;height:100%}
+.qrbox{background:#fff;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;gap:16px;color:#0b0b0d}
+.qrbox #qr{width:330px;height:330px;display:grid;place-items:center}
+.qrbox #qr img,.qrbox #qr canvas{width:330px!important;height:330px!important}
+.qrbox .cap{font-family:var(--mono);font-size:15px;letter-spacing:.06em;text-align:center;word-break:break-all}
+.qrbox a{font-weight:700;font-size:22px;border-bottom:2px solid var(--pink)}
+.kitgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.kitem{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.kitem .im{height:300px;background:var(--panel2);display:grid;place-items:center;overflow:hidden}
+.kitem .im img{width:100%;height:100%;object-fit:cover}
+.kitem .t{padding:18px 22px 22px}.kitem .t b{display:block;font-size:26px}.kitem .t span{font-size:20px;color:var(--mute)}
+.wave{display:flex;align-items:center;gap:6px;height:120px}.wave i{display:block;width:8px;border-radius:4px;background:var(--violet)}
+.prm{font-family:var(--mono);font-size:15px;line-height:1.6;color:#cfcfd8;padding:22px;text-align:left;align-self:stretch}.prm span{color:var(--pink)}
+.kitnote{margin-top:24px;font-size:24px;color:var(--mute)}.kitnote b{color:var(--text)}
+
+/* 8 how */
+.wwd{position:absolute;left:96px;right:96px;top:340px;display:grid;grid-template-columns:repeat(3,1fr);gap:0;z-index:5}
+.wwd div{padding:20px 40px 20px 0;border-right:1px solid var(--line)}
+.wwd div:not(:first-child){padding-left:44px}.wwd div:last-child{border-right:none}
+.wwd h3{font-family:var(--display);font-weight:400;font-size:190px;line-height:.85;text-transform:uppercase}
+.wwd div:nth-child(2) h3{color:var(--pink)}
+.wwd p{font-size:32px;line-height:1.35;color:#dcdce4;margin-top:24px;max-width:460px}
+.qline{position:absolute;left:96px;bottom:130px;z-index:5;font-size:20px;color:var(--mute)}
+
+/* 9 the build */
+.s9 .t9{position:absolute;left:96px;top:118px;z-index:7}
+.s9 .t9 h2{font-size:76px}
+.rail{position:absolute;left:96px;right:96px;top:262px;height:84px;z-index:7;display:flex;align-items:center;gap:0}
+.rb{display:flex;align-items:center;opacity:0;transform:translateY(-16px) scale(.8);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.rb.on{opacity:1;transform:none}
+.rb .chip{display:flex;align-items:center;gap:12px;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:10px 18px 10px 10px;cursor:pointer}
+.rb .chip:hover{border-color:var(--pink)}
+.rb .chip .ic{width:52px;height:52px;border-radius:9px;overflow:hidden;background:var(--panel2);display:grid;place-items:center;font-family:var(--display);color:var(--pink);font-size:26px}
+.rb .chip .ic img{width:100%;height:100%;object-fit:cover}
+.rb .chip b{font-size:21px;white-space:nowrap}
+.rb .arr{width:44px;height:2px;background:var(--pink);margin:0 10px;position:relative}
+.rb .arr::after{content:"";position:absolute;right:-2px;top:-6px;border-left:10px solid var(--pink);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.rb:first-child .arr{display:none}
+.panes{position:absolute;left:96px;right:96px;top:360px;bottom:120px;z-index:6}
+.pn{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(.96) translateY(30px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1),visibility 0s linear .8s}
+.pn.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.pn.out{opacity:0;transform:translate(-36%,-62%) scale(.12);visibility:hidden;transition:opacity .7s .1s,transform .8s cubic-bezier(.6,0,.3,1),visibility 0s linear .9s}
+.ph{display:flex;align-items:baseline;gap:20px;margin-bottom:18px}
+.ph .n{font-family:var(--display);font-size:70px;line-height:.9;color:var(--pink)}
+.ph h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:60px;line-height:.9}
+.ph .note{font-size:20px;color:#cdbbff;margin-left:auto;border:1px solid rgba(155,123,242,.5);border-radius:999px;padding:8px 16px}
+.doc{width:860px;height:470px;margin:0 auto;background:#fbfaf6;color:#1b1b1f;border-radius:6px;box-shadow:0 30px 90px rgba(0,0,0,.7);overflow-y:auto;padding:50px 70px;font-family:'Courier Prime','Courier New',monospace;font-size:20px;line-height:1.55}
+.pn.on .doc{animation:paper .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes paper{from{transform:rotateX(18deg) translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.doc h4{font-size:24px;text-align:center;letter-spacing:.06em;margin-bottom:6px}
+.doc .by{text-align:center;color:#666;font-size:16px;margin-bottom:30px}
+.doc .sc{font-weight:700;margin:26px 0 10px;text-transform:uppercase}
+.doc .ac{margin:8px 0}
+.doc .sp{margin:14px 0 0 32%;font-weight:700}
+.doc .pr{margin-left:24%;color:#555;font-style:italic}
+.doc .ln{margin:2px 16% 0 18%}
+.tbl{width:100%;border-collapse:collapse;font-size:21px}
+.tbl th{font-family:var(--mono);font-weight:500;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td:first-child{font-family:var(--mono);color:var(--pink);white-space:nowrap;font-size:18px}
+.tbl td.say{color:#cdbbff}
+.pn.on .tbl tr{animation:rowin .6s both}
+@keyframes rowin{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.fly{display:grid;gap:16px}
+.fly.chars{grid-template-columns:1fr 1fr 1.6fr;height:290px}
+.fly.locs{grid-template-columns:repeat(7,1fr);height:150px;margin-top:16px}
+.fly figure{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel2)}
+.fly figure img{width:100%;height:100%;object-fit:cover;display:block}
+.fly.chars figure img{object-fit:contain;background:#ececec}
+.fly figcaption{position:absolute;left:8px;bottom:8px;background:rgba(7,7,8,.8);border-radius:6px;padding:4px 10px;font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.pn.on .fly figure{animation:flyin .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes flyin{from{opacity:0;transform:translateY(80px) scale(.7) rotate(-4deg)}to{opacity:1;transform:none}}
+.voices{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.vc{display:flex;align-items:center;gap:26px;background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:36px 32px;cursor:pointer}
+.vc:hover,.vc.playing{border-color:var(--pink)}
+.vc .pb{width:66px;height:66px;border-radius:50%;background:var(--pink);display:grid;place-items:center;flex:none;color:#0b0b0d;font-size:24px}
+.vc.playing .pb{background:#fff}
+.vc .who2{font-family:var(--mono);font-size:15px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.vc b{display:block;font-size:38px;margin-top:4px}
+.vc .wv{margin-left:auto;display:flex;gap:4px;align-items:center;height:50px}
+.vc .wv i{width:5px;border-radius:3px;background:var(--violet)}
+.vc.playing .wv i{animation:bounce .5s ease-in-out infinite alternate}
+@keyframes bounce{to{transform:scaleY(.3)}}
+.pn.on .vc{animation:flyin .7s cubic-bezier(.2,.8,.2,1) both}
+.clips{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:16px;height:520px}
+.clips figure:first-child{grid-row:span 2}
+.clips figure{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.clips video{width:100%;height:100%;object-fit:cover;display:block}
+.pn.on .clips figure{animation:flyin .7s cubic-bezier(.2,.8,.2,1) both}
+.editv{width:930px;height:523px;margin:0 auto;border-radius:16px;overflow:hidden;border:1.5px solid rgba(255,255,255,.2);box-shadow:0 30px 90px rgba(0,0,0,.7);background:#000}
+.editv video{width:100%;height:100%;display:block}
+.ov{position:absolute;left:96px;right:96px;top:280px;bottom:120px;z-index:8;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:26px;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s linear .5s}
+.s9.overview .ov{opacity:1;visibility:visible;transition:opacity .5s}
+.s9.overview .rail,.s9.overview .panes{opacity:0;pointer-events:none}
+.ob{position:relative;border-radius:22px;overflow:hidden;border:1.5px solid var(--line);cursor:pointer;opacity:0;transform:scale(.6) translateY(60px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.s9.overview .ob{opacity:1;transform:none}
+.ob:hover{border-color:var(--pink);transform:translateY(-6px)!important}
+.ob img,.ob video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ob .doc-mini{position:absolute;inset:0;background:#fbfaf6;color:#222;padding:22px 30px;font:13px/1.5 'Courier New',monospace;overflow:hidden}
+.ob .lbl{position:absolute;left:0;right:0;bottom:0;padding:50px 24px 18px;background:linear-gradient(0deg,rgba(7,7,8,.95),transparent);display:flex;align-items:baseline;gap:14px}
+.ob .lbl .n{font-family:var(--display);font-size:52px;color:var(--pink);line-height:.9}
+.ob .lbl b{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:44px;line-height:.9}
+.ob .arrow{position:absolute;right:-26px;top:50%;width:26px;height:2px;background:var(--pink);z-index:3}
+.oa{position:absolute;z-index:4;width:46px;height:46px;margin:-23px 0 0 -10px;border-radius:50%;background:var(--pink);color:#0b0b0d;display:grid;place-items:center;font:700 24px var(--body);opacity:0;transform:scale(.3);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}.s9.overview .oa{opacity:1;transform:none}
+.backov{position:absolute;right:96px;top:156px;z-index:9;font-family:var(--mono);font-size:18px;letter-spacing:.08em;border:1.5px solid var(--pink);color:var(--pink);border-radius:999px;padding:10px 20px;cursor:pointer;display:none}
+.s9.detail .backov{display:block}
+.s9.detail .rail{opacity:.35}
+
+.odsp{height:100%;display:flex;flex-direction:column;background:#0d0d10;border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+.spmeta{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.spmeta b{font-family:var(--mono);font-size:16px;font-weight:500;color:#fff}
+.spmeta span{font-family:var(--mono);font-size:13.5px;color:var(--mute)}
+.spmeta .h2m{color:var(--pink);font-size:15px;margin-top:4px}
+.odscroll{flex:1;min-height:0;overflow:auto}
+.odt{width:100%;border-collapse:collapse;font-size:15px;line-height:1.35}
+.odt th{position:sticky;top:0;z-index:1;background:#16161b;font-family:var(--mono);font-weight:500;font-size:12.5px;letter-spacing:.06em;color:var(--mute);text-align:left;padding:8px 9px;border:1px solid #2a2a33;white-space:nowrap}
+.odt td{padding:8px 9px;border:1px solid #2a2a33;vertical-align:top;color:#e6e6ec}
+.odt td.c0,.odt td.c1{font-family:var(--mono);color:var(--pink);white-space:nowrap;font-size:14px}
+.odt td.c2{font-family:var(--mono);font-size:12.5px;white-space:nowrap;color:#bbb}
+.odt td.c3{color:#cdbbff;min-width:230px}
+.odt td.c4{min-width:240px}
+.odt td.c5,.odt td.c6,.odt td.c7,.odt td.c8,.odt td.c9{color:#b9b9c4;font-size:14px}
+.pn.on .odt tr{animation:rowin .6s both}
+.sp9{height:calc(100% - 92px)}
+.s11b{top:300px;display:flex;flex-direction:column;gap:18px}.s11b .sptop{flex:1;min-height:0}
+.whyrow{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.whyrow div{border-left:4px solid var(--violet);padding:4px 0 4px 16px}
+.whyrow div:nth-child(odd){border-color:var(--pink)}
+.whyrow b{display:block;font-family:var(--mono);font-size:16px;font-weight:500}.whyrow span{font-size:16px;color:var(--mute);line-height:1.35}
+.whyrow .nm b{color:var(--pink)}
+.pn.packing{background:var(--panel);border:2px solid var(--pink);border-radius:28px;box-shadow:0 40px 100px rgba(0,0,0,.75);overflow:hidden;transition:none}
+.pn.gone{transition:none!important;opacity:0!important;visibility:hidden!important}
+.rb.pop .chip{animation:chippop .5s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes chippop{0%{transform:scale(1.35);border-color:var(--pink);box-shadow:0 0 0 6px rgba(255,61,139,.25)}100%{transform:none}}
+
+/* 10 / 11 */
+.src3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;height:100%}
+.src{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:40px 38px;display:flex;flex-direction:column;gap:18px}
+.src .big{font-family:var(--display);font-size:110px;line-height:.8;color:var(--pink)}
+.src h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:56px;line-height:.95}
+.src p{font-size:24px;color:var(--mute);line-height:1.45}
+.srcl{margin-top:auto;display:flex;flex-direction:column;gap:12px}.srcl a{display:block;border:1.5px solid rgba(155,123,242,.55);background:rgba(155,123,242,.1);border-radius:12px;padding:14px 16px;font-family:var(--mono);font-size:16px;color:#cdbbff;line-height:1.35}.srcl a:hover{border-color:var(--pink);color:#fff}
+.src .ph2{margin-top:auto;border:1.5px dashed rgba(255,255,255,.3);border-radius:12px;padding:14px 16px;font-family:var(--mono);font-size:15px;color:#cdbbff}
+.lead2{font-size:34px;line-height:1.3;color:#e8e8ee;max-width:1300px}
+.lead2 b{color:var(--pink)}
+.sp2{display:grid;grid-template-columns:1.6fr 1fr;gap:36px;height:100%}
+.why{display:flex;flex-direction:column;gap:18px}
+.why div{border-left:4px solid var(--pink);padding:6px 0 6px 22px}
+.why div:nth-child(even){border-color:var(--violet)}
+.why b{display:block;font-size:26px}.why span{font-size:20px;color:var(--mute)}
+
+#vidov,#zoomov{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:99;flex-direction:column;gap:12px}
+#vidov.on,#zoomov.on{display:flex}#vidov video{max-width:94vw;max-height:88vh}#zoomov img{max-width:94vw;max-height:88vh;cursor:zoom-out}
+#vidov span,#zoomov span{color:#aaa;font-size:13px}
+.fsw{position:relative;display:block}.fsbtn{all:unset;cursor:pointer;position:absolute;right:12px;bottom:12px;font-size:13px;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:7px 14px;z-index:3}.fsbtn:hover{background:var(--pink)}
+[data-zoom]{cursor:zoom-in}
+
+.a1 .bgimg{position:absolute;right:0;top:0;bottom:0;width:62%;background:url(assets/a-l6.jpg) 50% 30%/cover no-repeat;animation:drift 24s ease-in-out infinite alternate}
+.a1 .shade{position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 0%,var(--ink) 38%,rgba(7,7,8,.6) 55%,rgba(7,7,8,.05) 100%)}
+.a1 .copy{position:absolute;left:96px;top:220px;width:1000px;z-index:5}
+.a1 h1{font-size:230px}.a1 .sub{font-size:44px;line-height:1.25;margin-top:36px;font-weight:500}.a1 .sub b{color:var(--pink)}
+.a1 .chips{display:flex;gap:14px;margin-top:44px;flex-wrap:wrap}.a1 .chips span{border:1px solid var(--line);background:rgba(17,17,20,.8);border-radius:999px;padding:12px 22px;font-size:22px}
+@keyframes drift{from{transform:scale(1.04)}to{transform:scale(1.1) translateX(-1%)}}
+.tag{display:inline-block;font-size:14px;padding:4px 9px;border-radius:6px;margin-right:10px;vertical-align:2px}.tag.bad{background:#3a1220;color:#ff6b9d}.tag.good{background:#0f2e22;color:#3ddc97}
+.lab{display:block;font-size:16px;color:var(--pink);margin-bottom:14px}
+figure img,figure video{display:block;border-radius:12px;border:1px solid var(--line);object-fit:cover;background:#000}
+figcaption{font-size:19px;color:var(--mute);margin-top:10px;line-height:1.35}
+.cS{color:#ff6b9d}.cP{color:#ffa94d}.cC{color:#5cb3ff}.cL{color:#ffd23f}.cM{color:#b49cff}.cY{color:#3ddc97}
+.ptxt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px;font-size:21px;line-height:1.5}
+.ptxt.big{font-size:27px;line-height:1.5}.ptxt.sm{font-size:17px;padding:16px 20px}
+/* 2 */
+.reel{display:flex;gap:24px;justify-content:space-between}.reel figure{width:320px}.reel video{width:320px;height:500px}
+.reel figcaption b{display:block;color:var(--text);font-size:22px}.reel figcaption span{font-size:17px}
+/* 3 */
+.how{display:flex;gap:40px;align-items:flex-start}.how .flow{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:14px;align-content:flex-start}
+.how .nd{width:290px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}.how .nd.hl{border-color:var(--pink)}
+.how .nd span{color:var(--pink);font-size:15px}.how .nd b{display:block;font-size:28px;margin:6px 0}.how .nd i{font-style:normal;color:var(--mute);font-size:18px}
+.how .ar{font-size:36px;color:var(--mute)}.how .flow .nd:nth-of-type(3){margin-top:0}
+.how .rule{width:100%;font-size:38px;line-height:1.25;margin-top:40px;font-weight:500}
+.how .cmp{width:290px}.how .cmp img{width:290px;height:500px}
+/* 4 */
+.lad{display:flex;gap:56px}.ladimg{position:relative;width:332px;height:590px;flex:none}
+.ladimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;border:1px solid var(--line);opacity:0;transition:opacity .4s}.ladimg img.on{opacity:1}
+.lad ol{list-style:none;display:flex;flex-direction:column;gap:10px;flex:1}
+.lad li{opacity:.18;transition:opacity .4s;border-left:4px solid var(--line);padding:4px 0 4px 22px}.lad li.on{opacity:.75}.lad li.cur{opacity:1;border-color:var(--pink)}
+.lad li span{font-size:16px;color:var(--pink)}.lad li p{font-size:22px;line-height:1.4;margin-top:4px}
+/* 5 */
+.six{display:flex;gap:56px}.six .pic{width:332px;height:590px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:none}
+.six .r{flex:1;display:flex;flex-direction:column;gap:24px}
+.leg{display:flex;gap:26px;flex-wrap:wrap;font-size:22px}.leg span{display:flex;align-items:center;gap:10px}.leg i{width:16px;height:16px;border-radius:4px;background:currentColor}
+.note{border-left:4px solid var(--violet);padding:6px 0 6px 22px;font-size:21px;color:var(--mute);line-height:1.45}.note b{color:var(--text)}
+/* 6 */
+.fake{display:flex;gap:36px}.fake .pair{display:flex;gap:16px}.fake figure{width:250px}.fake figure img{width:250px;height:420px}.fake figcaption{font-size:17px}
+.fixes{flex:1;display:flex;flex-direction:column;gap:14px}.fixes>span{font-size:16px;color:var(--pink)}.fixes p{font-size:21px;line-height:1.4;color:var(--mute)}.fixes b{color:var(--text)}
+/* 7 */
+.chk{display:flex;gap:44px}.chk .pic{width:332px;height:590px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:none}
+.chk .ccol{flex:1}.chk .ccol p{font-size:21px;line-height:1.35;padding:10px 0 10px 38px;position:relative;border-bottom:1px solid var(--line)}
+.chk .ok::before,.chk .no::before{position:absolute;left:0;top:9px;font-family:var(--mono);font-size:20px}.chk .ok::before{content:"✓";color:#3ddc97}.chk .no::before{content:"✕";color:#ff6b9d}
+.five{list-style:none;counter-reset:f}.five li{counter-increment:f;font-size:20px;color:var(--mute);padding:8px 0 8px 46px;position:relative;line-height:1.3}
+.five li::before{content:counter(f);position:absolute;left:0;top:7px;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#000;font:700 17px/30px var(--mono);text-align:center}.five b{display:block;color:var(--text);font-size:22px}
+.dec{margin-top:20px}.dec p{font-size:20px;padding:3px 0;color:var(--mute)}.dec b{color:var(--text)}
+/* 8 */
+.eds .row{display:flex;gap:18px}.eds figure{width:231px}.eds img{width:231px;height:400px}.eds figcaption{font-size:17px;text-align:center}
+.eds .orig img{border-color:var(--text)}.eds .bad img{border:2px solid #ff6b9d}.eds .bad figcaption{color:#ff6b9d}
+.frm{display:flex;gap:30px;align-items:center;margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 26px;font-size:21px}.frm span{color:var(--pink);font-size:15px}
+/* 9 */
+.pp{display:flex;gap:40px}.pp .res{display:flex;gap:18px}.pp figure{position:relative;width:300px}.pp figure>img{width:300px;height:533px}
+.pp .ins{position:absolute;right:10px;top:10px;width:96px}.pp .ins img{width:96px;height:96px;border:2px solid #fff;border-radius:10px;object-fit:cover}
+.pp .r{flex:1;display:flex;flex-direction:column;gap:14px}.pp .lbl{display:flex;gap:16px}.pp .lbl figure{width:170px}.pp .lbl img{width:170px;height:240px}.pp .lbl figcaption{font-size:16px}
+/* 10 */
+.sty .row{display:flex;gap:16px}.sty figure{width:202px}.sty img{width:202px;height:360px}.sty figcaption{text-align:center;font-size:18px;color:var(--text)}
+.clay{display:flex;gap:24px;align-items:center;margin-top:26px}.clay img{width:90px;height:120px;object-fit:cover;border-radius:8px;border:2px solid #ff6b9d;flex:none}.clay p{font-size:21px;line-height:1.45;color:var(--mute)}.clay b{color:var(--text)}.clay i{color:var(--text)}
+/* 11 */
+.two{display:flex;gap:44px}.way{flex:1;display:flex;gap:26px}.way>.fsw{align-self:flex-start}.way>.fsw video{width:300px;height:533px;border-radius:12px;border:1px solid var(--line);object-fit:cover}
+.way .t{flex:1;display:flex;flex-direction:column;gap:12px}.way h3{font-size:30px;display:flex;align-items:center;gap:14px}.way .ff{width:46px;height:82px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.way .st{font-size:14px;color:var(--text)}.way .w{font-size:19px;color:var(--mute);line-height:1.4}
+/* 12 */
+.lng{display:flex;gap:36px}.lng .main video{width:300px;height:533px}
+.lng .lclips{display:grid;grid-template-columns:repeat(4,170px);gap:14px;align-content:start}.lng .lclips video{width:170px;height:302px;border-radius:10px;border:1px solid var(--line);object-fit:cover}
+.lng .lclips figcaption{font-size:15px}.lng .lclips b{display:block;color:var(--text)}.lng .lclips .fsbtn{display:none}
+.rules{flex:1}.rules p{font-size:20px;line-height:1.4;color:var(--mute);padding:7px 0}.rules b{color:var(--text)}
+/* 13 */
+.tools{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:28px}.tc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:16px}
+.tc.free{border-color:#3ddc97}.tc.free .lab{color:#3ddc97}.ti b{font-size:24px;display:block}.ti p{font-size:19px;color:var(--mute);line-height:1.4;margin-top:3px}
+.logos{display:flex;align-items:center;gap:18px}.logos img{height:36px}.logos span{color:var(--mute)}.same{font-size:20px}
+.mdl .ti{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:10px}.mdl .ti b{font-size:20px}.mdl .ti p{margin:0;text-align:right;color:var(--text)}
+/* 14 */
+.try{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;bottom:190px;align-items:start}.tcard{display:flex;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.tcard img{width:170px;height:302px;object-fit:cover;border-radius:10px;flex:none}.tt{display:flex;flex-direction:column;gap:10px;min-width:0}.tt b{font-size:21px}
+.tt .ptxt{font-size:14px;line-height:1.45;padding:0;border:0;background:none;color:var(--mute);user-select:text}
+.copyb{all:unset;cursor:pointer;align-self:flex-start;font-size:13px;border:1px solid var(--pink);color:var(--pink);border-radius:999px;padding:6px 14px}.copyb:hover{background:var(--pink);color:#000}
+.a14 .links{position:absolute;left:96px;bottom:120px;display:flex;gap:30px;font-size:18px;z-index:5}.a14 .links a{color:var(--pink)}
+/* 15 */
+.pipe{display:flex;align-items:center;gap:14px}.pstep{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 22px;min-height:190px}
+.pstep span{color:var(--pink);font-size:15px}.pstep b{display:block;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:44px;margin:10px 0}.pstep i{font-style:normal;color:var(--mute);font-size:19px}
+.nxt .ar{font-size:34px;color:var(--mute)}.nxt .q{font-size:52px;margin-top:90px;font-weight:500}
+.chk .five li{padding:7px 0 7px 46px}.lng .lclips figure{width:170px}.fsw video{display:block}.tools{bottom:auto}.hfn{font-size:22px;margin-left:-8px}</style>
+</head><body>
+<div id="stage">
+<section class="slide a1" data-part="Welcome"><div class="bgimg"></div><div class="shade"></div>
+<div class="copy"><span class="mono kick">Aylence × OpenDirector · Workshop · Part 1</span>
+<h1>AI <em>Basics</em></h1>
+<p class="sub">How AI pictures and videos are made,<br>and how to make them <b>look real</b>.</p>
+<div class="chips"><span><b>First hour</b></span><span>Free tools first</span><span>IIT Bombay</span><span>Sun 6 Dec 2026</span></div></div></section>
+<section class="slide a2" data-part="Welcome"><div class="hd"><div><span class="mono kick">Every one of these is AI</span><h2>What AI can <em>make</em> today</h2></div><p>By the end of the day you will know how each one was made.</p></div><div class="body reel"><figure><span class="fsw "><video src="assets/a-sk.mp4" poster="assets/a-sk_final_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Talking head</b><span>An AI creator talks to camera</span></figcaption></figure><figure><span class="fsw "><video src="assets/a-mk.mp4" poster="assets/a-mk_final_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>UGC ad</b><span>A creator tries a snack brand</span></figcaption></figure><figure><span class="fsw "><video src="assets/a-to.mp4" poster="assets/a-to_final_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Virtual try-on</b><span>One person, many outfits</span></figcaption></figure><figure><span class="fsw "><video src="assets/a-gp.mp4" poster="assets/a-gp_final_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Fashion ad</b><span>Try-on as a brand ad</span></figcaption></figure><figure><span class="fsw "><video src="assets/a-jw.mp4" poster="assets/a-jw_final_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Premium product ad</b><span>A watch, shot like a film</span></figcaption></figure></div></section>
+<section class="slide a3" data-part="How it works"><div class="hd"><div><span class="mono kick">How it works</span><h2>You write. It <em>guesses.</em></h2></div><p>The model fills every gap you leave with a guess, usually the most average one.</p></div>
+<div class="body how">
+<div class="flow"><div class="nd"><span class="mono">01</span><b>Your words</b><i>+ pictures, if you have them</i></div><span class="ar">→</span>
+<div class="nd hl"><span class="mono">02</span><b>The model</b><i>learned from millions of photos and videos</i></div><span class="ar">→</span>
+<div class="nd"><span class="mono">03</span><b>A picture or clip</b><i>its best guess at what you meant</i></div>
+<p class="rule">Everything you <em>don't</em> write, the model decides for you.</p></div>
+<figure class="cmp"><img class="" src="assets/a-l1.jpg" alt="" data-zoom=""><figcaption><span class="mono tag bad">4 words</span>“A woman drinking chai.”</figcaption></figure>
+<figure class="cmp"><img class="" src="assets/a-l6.jpg" alt="" data-zoom=""><figcaption><span class="mono tag good">6 parts</span>Who, where, camera, light, mood, style</figcaption></figure>
+</div></section>
+<section class="slide a4" data-part="Pictures" data-steps="5" data-step="0"><div class="hd"><div><span class="mono kick">The prompt ladder</span><h2>One layer <em>at a time</em></h2></div><p>Same idea, six levels of direction. Every layer takes one guess away from the model.</p></div><div class="body lad"><div class="ladimg"><img src="assets/a-l1.jpg" alt="" data-i="0" class=on><img src="assets/a-l2.jpg" alt="" data-i="1"><img src="assets/a-l3.jpg" alt="" data-i="2"><img src="assets/a-l4.jpg" alt="" data-i="3"><img src="assets/a-l5.jpg" alt="" data-i="4"><img src="assets/a-l6.jpg" alt="" data-i="5"></div><ol><li data-i="0" class=on><span class="mono">01 · Just the idea</span><p>A woman drinking chai.</p></li><li data-i="1"><span class="mono">02 · Subject</span><p>Meera, a 26-year-old Indian woman, warm wheatish-brown skin with natural texture, shoulder-length wavy black hair, mustard checked cotton shirt, holding a small glass of cutting chai.</p></li><li data-i="2"><span class="mono">03 · Place</span><p>… on a small Mumbai apartment balcony, potted plants, metal grill railing, buildings behind, morning.</p></li><li data-i="3"><span class="mono">04 · Camera</span><p>… Medium close-up, eye level, shot on a phone by a friend.</p></li><li data-i="4"><span class="mono">05 · Light</span><p>… Soft morning sun from the left, gentle shadow on the right side of her face.</p></li><li data-i="5"><span class="mono">06 · Mood & style</span><p>… Relaxed, candid moment. Real phone photo, natural skin texture, no beauty filter.</p></li></ol></div></section>
+<section class="slide a5" data-part="Pictures"><div class="hd"><div><span class="mono kick">One full prompt, explained</span><h2>Six parts, <em>every time</em></h2></div></div><div class="body six"><img class="pic" src="assets/a-l6.jpg" alt="" data-zoom=""><div class="r"><div class="ptxt big"><span class="cS">Meera, a 26-year-old Indian woman, warm wheatish-brown skin with natural texture, shoulder-length wavy black hair, mustard checked cotton shirt, holding a small glass of cutting chai,</span> <span class="cP">on a small Mumbai apartment balcony, potted plants, black metal grill, buildings behind, morning.</span> <span class="cC">Medium close-up, eye level, shot on a phone by a friend.</span> <span class="cL">Soft morning sun from the left, gentle shadow on the right side of her face.</span> <span class="cM">Relaxed, candid moment, a small natural smile.</span> <span class="cY">Real phone photo, natural skin texture, no beauty filter.</span></div><div class="leg"><span class="cS"><i></i>Subject</span><span class="cP"><i></i>Place</span><span class="cC"><i></i>Camera</span><span class="cL"><i></i>Light</span><span class="cM"><i></i>Mood</span><span class="cY"><i></i>Style</span></div><div class="note"><b>A name is only a hint.</b> “Meera” alone does not make her Indian: the guess changes with the tool, the account and the location. Write the nationality and the skin tone.</div></div></div></section>
+<section class="slide a6" data-part="Pictures"><div class="hd"><div><span class="mono kick">Why AI looks fake</span><h2>Fake comes from <em>words</em></h2></div><p>Real photos have small imperfections. That is what makes them believable.</p></div>
+<div class="body fake">
+<div class="pair"><figure><img class="" src="assets/a-bad_gloss.jpg" alt="" data-zoom=""><figcaption><span class="mono tag bad">✕</span>“masterpiece, 8K, ultra detailed, perfect flawless skin, glossy, airbrushed”</figcaption></figure>
+<figure><img class="" src="assets/a-l6.jpg" alt="" data-zoom=""><figcaption><span class="mono tag good">✓</span>“real phone photo, natural skin texture, no beauty filter”</figcaption></figure></div>
+<div class="pair"><figure><img class="" src="assets/a-lt1.jpg" alt="" data-zoom=""><figcaption><span class="mono tag bad">✕</span>“cinematic lighting”: no source, so everything is lit evenly, like a render</figcaption></figure>
+<figure><img class="" src="assets/a-l5.jpg" alt="" data-zoom=""><figcaption><span class="mono tag good">✓</span>“soft morning sun from the left, gentle shadow on the right side”</figcaption></figure></div>
+<div class="fixes"><span class="mono">The fixes</span>
+<p><b>Remove</b> perfect, flawless, masterpiece, 8K</p>
+<p><b>Add</b> natural skin texture, visible pores, no beauty filter</p>
+<p><b>Name the light</b>: where it comes from and which side</p>
+<p><b>Say how it was shot</b>: “real phone photo, shot by a friend”</p>
+<p><b>In video</b>: ask for 5 things in 8 seconds and faces and hands melt. One action per clip.</p></div>
+</div></section>
+<section class="slide a7" data-part="Pictures"><div class="hd"><div><span class="mono kick">Check your picture</span><h2>Check five things, <em>every time</em></h2></div><p>Made free in Google Flow from a long, careful prompt. Still three misses.</p></div>
+<div class="body chk"><img class="pic" src="assets/a-cafe_nb.jpg" alt="" data-zoom="">
+<div class="ccol"><span class="mono lab">What we asked → what we got</span>
+<p class="ok">Indian woman, about 25, real skin with pores</p><p class="ok">Five fingers, holding the cup naturally</p><p class="ok">Mustard kurta</p>
+<p class="no">Beauty mark on her <b>right</b> cheek → it is on her left</p><p class="no">One plate with a pastry → there are two</p><p class="no">No readable words → the menu board has writing</p><div class="dec"><span class="mono lab">Then decide</span><p><b>Almost right</b> → edit it</p><p><b>One part wrong</b> → fix that part, run again</p><p><b>Far off</b> → rewrite the prompt</p></div></div>
+<div class="ccol"><span class="mono lab">The 5 checks</span>
+<ol class="five"><li><b>The person</b> ethnicity, age, skin with real texture</li><li><b>Face and hands</b> natural eyes and teeth, five fingers</li><li><b>The prompt</b> tick off every detail you asked for</li><li><b>Light and camera</b> right side, right framing</li><li><b>The background</b> no garbled text, no extra people, no bent lines</li></ol>
+</div>
+</div></section>
+<section class="slide a8" data-part="Pictures"><div class="hd"><div><span class="mono kick">Edit, don't redraw</span><h2>Change <em>one thing</em></h2></div><p>Almost right? Edit the picture instead of starting over. Free in Google Flow and ChatGPT.</p></div><div class="body eds"><div class="row"><figure class="orig"><img class="" src="assets/a-l6.jpg" alt="" data-zoom=""><figcaption>Original</figcaption></figure><figure class=""><img class="" src="assets/a-ed_green.jpg" alt="" data-zoom=""><figcaption>Sage-green shirt</figcaption></figure><figure class=""><img class="" src="assets/a-ed_laugh.jpg" alt="" data-zoom=""><figcaption>Laugh out loud</figcaption></figure><figure class=""><img class="" src="assets/a-ed_evening.jpg" alt="" data-zoom=""><figcaption>Evening, fairy lights</figcaption></figure><figure class=""><img class="" src="assets/a-ed_phone.jpg" alt="" data-zoom=""><figcaption>Chai → phone</figcaption></figure><figure class=""><img class="" src="assets/a-ed_cat.jpg" alt="" data-zoom=""><figcaption>Add a ginger cat</figcaption></figure><figure class="bad"><img class="" src="assets/a-ed_drift.jpg" alt="" data-zoom=""><figcaption>5 changes at once → a different face</figcaption></figure></div><div class="frm"><span class="mono">An edit has 3 parts</span><b>1 · The one thing to change</b><b>2 · Exactly what it should become</b><b>3 · “Keep everything else the same, especially her face.”</b></div></div></section>
+<section class="slide a9" data-part="Pictures"><div class="hd"><div><span class="mono kick">Person + product</span><h2>Two pictures <em>in, one out</em></h2></div></div><div class="body pp"><div class="res"><figure><img class="" src="assets/a-cp_hand.jpg" alt="" data-zoom=""><span class="ins"><img class="" src="assets/a-pr_serum.jpg" alt="" data-zoom=""></span><figcaption>In hand</figcaption></figure><figure><img class="" src="assets/a-cp_wear.jpg" alt="" data-zoom=""><span class="ins"><img class="" src="assets/a-pr_glasses.jpg" alt="" data-zoom=""></span><figcaption>Worn</figcaption></figure><figure><img class="" src="assets/a-cp_car.jpg" alt="" data-zoom=""><span class="ins"><img class="" src="assets/a-pr_car.jpg" alt="" data-zoom=""></span><figcaption>Inside it</figcaption></figure></div><div class="r"><div class="ptxt"><span class="cS">Image 1 is Meera: keep her face, hair and shirt.</span> <span class="cP">Image 2 is the serum: keep the bottle and label exactly.</span> <span class="cC">Meera holds the serum next to her cheek, label facing the camera.</span></div>
+<span class="mono lab">Say what each image is, what to keep, then the scene</span>
+<div class="lbl"><figure><img class="" src="assets/a-prod_nolabel.jpg" alt="" data-zoom=""><figcaption><span class="mono tag bad">✕</span>“holding a serum bottle” → a made-up label</figcaption></figure>
+<figure><img class="" src="assets/a-prod_label.jpg" alt="" data-zoom=""><figcaption><span class="mono tag good">✓</span>Product photo attached + the label words written out</figcaption></figure></div></div></div></section>
+<section class="slide a10" data-part="Pictures"><div class="hd"><div><span class="mono kick">Beyond realistic</span><h2>Same person, <em>any style</em></h2></div><p>“Turn the woman in image 1 into…” plus the style words.</p></div><div class="body sty"><div class="row"><figure><img class="" src="assets/a-st_3d.jpg" alt="" data-zoom=""><figcaption>3D animated</figcaption></figure><figure><img class="" src="assets/a-st_anime.jpg" alt="" data-zoom=""><figcaption>Anime</figcaption></figure><figure><img class="" src="assets/a-st_water.jpg" alt="" data-zoom=""><figcaption>Watercolour</figcaption></figure><figure><img class="" src="assets/a-st_vector.jpg" alt="" data-zoom=""><figcaption>Flat vector</figcaption></figure><figure><img class="" src="assets/a-st_clay.jpg" alt="" data-zoom=""><figcaption>Clay</figcaption></figure><figure><img class="" src="assets/a-st_comic.jpg" alt="" data-zoom=""><figcaption>Comic book</figcaption></figure><figure><img class="" src="assets/a-st_sketch.jpg" alt="" data-zoom=""><figcaption>Pencil sketch</figcaption></figure><figure><img class="" src="assets/a-st_folk.jpg" alt="" data-zoom=""><figcaption>Madhubani folk art</figcaption></figure></div><div class="clay"><img class="" src="assets/a-st_clay_weak.jpg" alt="" data-zoom=""><p><b>First try at clay still looked real.</b> Words like “phone photo”, “skin pores” and “no beauty filter” fight a cartoon. Drop them, and describe the material: <i>“chunky matte plasticine, visible fingerprints and tool marks, clearly a handmade clay puppet”</i>.</p></div></div></section>
+<section class="slide a11" data-part="Video"><div class="hd"><div><span class="mono kick">From picture to video</span><h2>Two ways to <em>make a clip</em></h2></div><p>Both clips: Google Flow, Veo 3.1 Lite, on the free daily credits.</p></div>
+<div class="body two">
+<div class="way"><span class="fsw "><video src="assets/a-v_t2v.mp4" poster="assets/a-v_t2v_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><div class="t"><span class="mono lab">01 · Text → video</span><h3>Words only</h3>
+<div class="ptxt sm"><span class="cS">A 26-year-old Indian woman with warm wheatish-brown skin and shoulder-length wavy black hair, in a mustard checked cotton shirt,</span> <span class="cM">lifts a small glass of cutting chai to her lips, tilts it and drinks a real sip, swallows, then lowers the glass and smiles.</span> <span class="cC">The camera slowly pushes in from a medium shot to a close-up of her face.</span> <span class="cP">A small Mumbai balcony full of plants at sunrise, soft warm sun from the left, steam rising from the glass.</span> <span class="cL">Gentle morning city sounds and birds.</span> <span class="cY">Real phone video, real time, no slow motion.</span></div>
+<p class="st mono">Subject · Action · Camera · Setting &amp; light · Sound · Style</p><p class="w">The model invents her face. Fine for a one-off shot.</p></div></div>
+<div class="way"><span class="fsw "><video src="assets/a-v_ff.mp4" poster="assets/a-v_ff_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><div class="t"><span class="mono lab">02 · Picture → video</span><h3>Start from your picture <img class="ff" src="assets/a-l6.jpg" alt="first frame" data-zoom=""></h3>
+<div class="ptxt sm"><span class="cM">She lifts the glass to her lips, tilts it and drinks a real sip, swallows, then lowers the glass and smiles at the camera.</span> <span class="cC">The camera slowly pushes in from a medium shot to a close-up.</span> <span class="cL">Soft morning city sounds.</span> <span class="cY">Real time, no slow motion.</span></div>
+<p class="st mono">Action · Camera · Sound · Style</p><p class="w">Skip the subject and the place: the picture already shows them. Same face in every clip.</p></div></div>
+</div></section>
+<section class="slide a12" data-part="Video"><div class="hd"><div><span class="mono kick">Long videos</span><h2>One video, <em>many clips</em></h2></div><p>A clip is 4 to 10 seconds. A 30 s video is 4 clips joined.</p></div><div class="body lng"><figure class="main"><span class="fsw "><video src="assets/a-lc.mp4" poster="assets/a-lc_final_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption>The joined chai vlog · 30 s</figcaption></figure><div class="lclips"><figure><span class="fsw "><video src="assets/a-lc1.mp4" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Clip 1 · 8 s</b>first frame: her picture</figcaption></figure><figure><span class="fsw "><video src="assets/a-lc2.mp4" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Clip 2 · 8 s</b>first frame: last frame of clip 1</figcaption></figure><figure><span class="fsw "><video src="assets/a-lc3.mp4" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Clip 3 · 6 s</b>text → video close-up</figcaption></figure><figure><span class="fsw "><video src="assets/a-lc4.mp4" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Clip 4 · 8 s</b>first frame: last frame of clip 2</figcaption></figure></div><div class="rules"><span class="mono lab">The rules</span>
+<p><b>Chain by the last frame.</b> Pause on the very last frame, screenshot it, use it as the next first frame. The cut is invisible.</p>
+<p><b>8 s ≈ 15–20 words.</b> People speak 2–3 words a second.</p>
+<p><b>Cut the script at sentence ends.</b></p>
+<p><b>Same voice line, word for word</b>, in every clip.</p>
+<p><b>Mix shots</b>: talking, a close-up, then back.</p></div></div></section>
+<section class="slide a13" data-part="Tools"><div class="hd"><div><span class="mono kick">Tools &amp; costs</span><h2>Start <em>free</em></h2></div><p>Free plans have daily limits, plenty to learn with. Limits and prices change often: check on the day.</p></div>
+<div class="body tools">
+<div class="tc free"><span class="mono lab">Free</span>
+<div class="ti"><b>Google Flow</b><p>Nano Banana pictures at 0 credits. Free credits every day for video: about 1–2 clips a day.</p></div>
+<div class="ti"><b>ChatGPT</b><p>A few pictures a day on the free plan.</p></div>
+<div class="ti"><b>Merging and download</b><p>Free in Flow, at 720p.</p></div></div>
+<div class="tc paid"><span class="mono lab">Paid · when you need volume</span>
+<div class="logos"><img src="https://media.surgegrowth.io/m/org_32BUsbSNVqeiB0GM4mfw7arReAV/d9150a05cf4f4fd0a744f84ed4ca0268/preread-od-logo.png" alt="OpenDirector"><span>or</span><img src="https://media.surgegrowth.io/m/org_32BUsbSNVqeiB0GM4mfw7arReAV/14bb8c74d4a34c849f602dd3b98186b1/preread-logo-higgsfield.png" alt="Higgsfield"><b class="hfn">Higgsfield</b></div>
+<p class="same">Same models, different screen.</p>
+<div class="ti"><b>Pictures</b><p>A few cents a picture.</p></div>
+<div class="ti"><b>Video</b><p>Charged per second, and every retry costs again.</p></div></div>
+<div class="tc mdl"><span class="mono lab">Which model for what</span>
+<div class="ti"><b>People &amp; realism</b><p>GPT Image or Nano Banana: try both.</p></div>
+<div class="ti"><b>Words on labels and signs</b><p>GPT Image.</p></div>
+<div class="ti"><b>Quick video</b><p>Omni Flash / Veo, free in Flow.</p></div>
+<div class="ti"><b>Most realistic video</b><p>Seedance, paid.</p></div>
+<div class="ti"><b>Cinematic product shots</b><p>Kling.</p></div></div>
+</div></section>
+<section class="slide a14" data-part="Your turn"><div class="hd"><div><span class="mono kick">Your turn · 10 minutes</span><h2>Practise <em>by hand</em></h2></div><p>Run one free in ChatGPT or Google Flow. Check it with the 5 checks, then change one part at a time.</p></div><div class="body try"><div class="tcard"><img class="" src="assets/a-smp1.jpg" alt="" data-zoom=""><div class="tt"><b>Grandfather · Kerala veranda</b><div class="ptxt">Candid phone photo of a 68-year-old Indian grandfather with a white moustache and reading glasses, in a cream half-sleeve cotton shirt, reading a folded newspaper on the wooden veranda of an old Kerala house, coconut trees and a rain-wet courtyard behind. Medium shot, eye level, shot on a phone by his grandson. Soft grey daylight from the open courtyard on his left. Calm, quiet morning. Real phone photo, natural skin texture, no beauty filter, no readable text.</div><button class="copyb mono">Copy</button></div></div><div class="tcard"><img class="" src="assets/a-smp2.jpg" alt="" data-zoom=""><div class="tt"><b>Pani puri stall · Delhi</b><div class="ptxt">Candid phone photo of a 24-year-old Indian man with short curly hair and a light beard, in a navy t-shirt, eating pani puri at a busy street stall in Delhi in the evening, the vendor's hand and a steel plate in the foreground, string lights and blurred traffic behind. Close-up, slightly low angle, shot on a phone by a friend. Warm yellow light from the stall's bulb on his right. Happy, mid-bite. Real phone photo, natural skin texture, no beauty filter, no readable text.</div><button class="copyb mono">Copy</button></div></div><div class="tcard"><img class="" src="assets/a-smp3.jpg" alt="" data-zoom=""><div class="tt"><b>Student · late at night</b><div class="ptxt">Candid phone photo of a 20-year-old Indian college student with long braided hair and a grey hoodie, studying at a small desk in a hostel room at night, open notebook and a steel water bottle, plain posters and fairy lights on the wall behind. Medium close-up, eye level, phone propped on the desk. Warm desk lamp on her left, the rest of the room dim. Focused, a little tired. Real phone photo, natural skin texture, no beauty filter, no readable text.</div><button class="copyb mono">Copy</button></div></div></div><div class="links mono"><a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">labs.google/flow ↗</a><a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com ↗</a></div></section>
+<section class="slide a15" data-part="Next"><div class="hd"><div><span class="mono kick">Next · the rest of the day</span><h2>From one clip to <em>a film</em></h2></div><p>Everything from this hour, used in order.</p></div><div class="body nxt"><div class="pipe"><div class="pstep"><span class="mono">01</span><b>Script</b><i>what is said</i></div><span class="ar">→</span><div class="pstep"><span class="mono">02</span><b>Screenplay</b><i>what we see, shot by shot</i></div><span class="ar">→</span><div class="pstep"><span class="mono">03</span><b>Pictures</b><i>characters, places, first frames</i></div><span class="ar">→</span><div class="pstep"><span class="mono">04</span><b>Clips</b><i>picture → video</i></div><span class="ar">→</span><div class="pstep"><span class="mono">05</span><b>Edit</b><i>join, sound, captions</i></div></div><p class="q">Questions? <em>Now is a good time.</em></p></div></section>
+
+</div>
+<div id="vidov"><video controls playsinline></video><span class="mono">Esc · close</span></div><div id="zoomov"><img alt=""><span class="mono">Click or Esc to close</span></div>
+<div id="hint">← → to move · F fullscreen</div>
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  const slides=[...document.querySelectorAll('.slide')];
+  const TOTAL=slides.length;
+  slides.forEach((s,i)=>{
+    const top=document.createElement('div'); top.className='top';
+    top.innerHTML='<div class="lock"><img src="https://media.surgegrowth.io/m/org_32BUsbSNVqeiB0GM4mfw7arReAV/d9150a05cf4f4fd0a744f84ed4ca0268/preread-od-logo.png" alt="OpenDirector"><span class="x">×</span><img src="https://media.surgegrowth.io/m/org_32BUsbSNVqeiB0GM4mfw7arReAV/22f2220f84fa43b1a11ef374dd3aa9cc/preread-aylence-logo.png" alt="Aylence"></div><span class="mono meta">AI Basics · IIT Bombay · 06.12.2026</span>';
+    const foot=document.createElement('div'); foot.className='foot';
+    foot.innerHTML='<span class="mono num"><b>'+String(i+1).padStart(2,'0')+'</b> / '+String(TOTAL).padStart(2,'0')+'</span><span class="bar"><i style="width:'+((i+1)/TOTAL*100)+'%"></i></span><span class="mono sect">'+(s.dataset.part||'')+'</span>';
+    const g=document.createElement('div'); g.className='grain';
+    const gr=document.createElement('div'); gr.className='gridov';
+    s.prepend(gr); s.append(top,foot,g);
+  });
+  function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')';}
+  addEventListener('resize',fit); fit();
+  let cur=0; const hooks={};
+  function setStep(s,n){ s.dataset.step=n; const h=hooks[s.classList[1]]; if(h) h(n,s); }
+  const vo=document.getElementById('vidov'), vv=vo.querySelector('video');
+  function vOpen(src,t){ vv.src=src; vo.classList.add('on'); vv.currentTime=t||0; vv.play().catch(()=>{}); }
+  function vClose(){ vv.pause(); vo.classList.remove('on'); }
+  const zo=document.getElementById('zoomov');
+  function go(i,fromBack){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    const old=slides[cur]; old.classList.remove('on'); old.querySelectorAll('video,audio').forEach(v=>{if(!v.muted){try{v.pause()}catch(e){}}});
+    vClose(); zo.classList.remove('on');
+    cur=i; const s=slides[cur]; s.classList.add('on');
+    s.querySelectorAll('video[autoplay]').forEach(v=>{v.play().catch(()=>{})});
+    if(s.dataset.steps){ setStep(s, fromBack? +s.dataset.steps : 0); }
+    try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+  }
+  function next(){ const s=slides[cur]; const n=+(s.dataset.step||0), m=+(s.dataset.steps||0); if(m && n<m) setStep(s,n+1); else go(cur+1); }
+  function prev(){ const s=slides[cur]; const n=+(s.dataset.step||0), m=+(s.dataset.steps||0); if(m && n>0) setStep(s,n-1); else go(cur-1,true); }
+  document.querySelectorAll('.fsbtn').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const v=b.parentElement.querySelector('video'); v.pause(); vOpen(v.dataset.full||v.currentSrc||v.src, v.currentTime); });
+  document.querySelectorAll('[data-zoom]').forEach(im=>im.onclick=()=>{ zo.querySelector('img').src=im.dataset.zoom||im.src; zo.classList.add('on'); });
+  zo.onclick=()=>zo.classList.remove('on');
+  vo.onclick=e=>{ if(e.target===vo) vClose(); };
+  document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{ e.preventDefault(); go(slides.indexOf(document.querySelector('.slide.'+a.dataset.go))); });
+  document.querySelectorAll('.copyb').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const t=b.parentElement.querySelector('.ptxt').innerText; navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied ✓'; setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{}); });
+  hooks.a4=(n,s)=>{ s.querySelectorAll('.ladimg img').forEach(im=>im.classList.toggle('on',+im.dataset.i===n)); s.querySelectorAll('.lad li').forEach(li=>{li.classList.toggle('on',+li.dataset.i<=n); li.classList.toggle('cur',+li.dataset.i===n)}); };
+
+  addEventListener('keydown',e=>{
+    const k=e.key;
+    if(k==='Escape'){ vClose(); zo.classList.remove('on'); return; }
+    if(vo.classList.contains('on')) return;
+    if(['ArrowRight','PageDown','Enter',' '].includes(k)){ e.preventDefault(); next(); }
+    else if(['ArrowLeft','PageUp','Backspace'].includes(k)){ e.preventDefault(); prev(); }
+    else if(k==='Home') go(0); else if(k==='End') go(slides.length-1);
+    else if(k==='f'||k==='F'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); }
+  });
+  stage.addEventListener('click',e=>{ if(e.target.closest('a,button,video,img,.ptxt,.noclick')) return; next(); });
+  const start=parseInt(location.hash.slice(1),10); go(isNaN(start)?0:start-1);
+})();
+</script>
+</body></html>
