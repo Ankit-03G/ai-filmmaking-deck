@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Basics · Workshop</title>
+<title>AI Videos &amp; Discussion · Workshop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
@@ -303,9 +303,9 @@ a.card:hover{transform:translateY(-6px)}
 [data-zoom]{cursor:zoom-in}
 
 .a1 .bgimg{position:absolute;right:0;top:0;bottom:0;width:62%;background:url(assets/a-title-eyewa.jpg) 50% 30%/cover no-repeat;animation:drift 24s ease-in-out infinite alternate}
-.a1 .shade{position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 0%,var(--ink) 38%,rgba(7,7,8,.6) 55%,rgba(7,7,8,.05) 100%)}
-.a1 .copy{position:absolute;left:96px;top:380px;width:1000px;z-index:5}
-.a1 h1{font-size:230px}.a1 .sub{font-size:44px;line-height:1.25;margin-top:36px;font-weight:500}.a1 .sub b{color:var(--pink)}
+.ajosh .jbox{position:absolute;inset:150px 96px 110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;z-index:5}.ajosh h2{font-size:120px;text-align:center}.ajosh .jvid{display:block;width:560px;height:560px;border-radius:28px;overflow:hidden;border:4px solid var(--pink);box-shadow:0 20px 60px rgba(0,0,0,.6)}.ajosh .jvid video{width:100%;height:100%;object-fit:cover;display:block}.a1 .shade{position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 0%,var(--ink) 38%,rgba(7,7,8,.6) 55%,rgba(7,7,8,.05) 100%)}
+.a1 .copy{position:absolute;left:96px;top:250px;width:1000px;z-index:5}
+.a1 h1{font-size:150px;line-height:.95}.a1 .sub{font-size:44px;line-height:1.25;margin-top:36px;font-weight:500}.a1 .sub b{color:var(--pink)}
 .a1 .chips{display:flex;gap:14px;margin-top:44px;flex-wrap:wrap}.a1 .chips span{border:1px solid var(--line);background:rgba(17,17,20,.8);border-radius:999px;padding:12px 22px;font-size:22px}
 @keyframes drift{from{transform:scale(1.04)}to{transform:scale(1.1) translateX(-1%)}}
 .tag{display:inline-block;font-size:14px;padding:4px 9px;border-radius:6px;margin-right:10px;vertical-align:2px}.tag.bad{background:#3a1220;color:#ff6b9d}.tag.good{background:#0f2e22;color:#3ddc97}
@@ -392,7 +392,9 @@ figcaption{font-size:19px;color:var(--mute);margin-top:10px;line-height:1.35}
 </head><body>
 <div id="stage">
 <section class="slide a1" data-part="Welcome"><div class="bgimg"></div><div class="shade"></div>
-<div class="copy"><h1>AI <em>Basics</em></h1></div></section>
+<div class="copy"><h1>AI Videos<br>&amp; <em>Discussion</em></h1></div>
+<div class="who"><img src="https://media.surgegrowth.io/m/org_32BUsbSNVqeiB0GM4mfw7arReAV/13fbeb32fc6542a8bff231d253c36d2d/deckB-ankit-avatar.jpg" alt="Ankit Kumar Gupta"><div><b>Ankit Kumar Gupta</b><span class="mono">Led by · OpenDirector</span></div></div></section>
+<section class="slide ajosh" data-part="Welcome"><div class="jbox"><h2>How’s the <em>Josh</em>???</h2><span class="jvid"><video src="assets/a-josh.mp4" muted loop playsinline autoplay preload="auto"></video></span></div></section>
 <section class="slide a2" data-part="Welcome"><div class="hd"><div><span class="mono kick">Every one of these is AI</span><h2>What AI can <em>make</em> today</h2></div><p>By the end of the day you will know how each one was made.</p></div><div class="body reel"><figure class=""><span class="fsw "><video src="assets/a-sk.mp4" poster="assets/a-sk_final_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Talking head</b><span>An AI creator on camera</span></figcaption></figure><figure class=""><span class="fsw "><video src="assets/a-gp.mp4" poster="assets/a-gp_final_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Fashion ad</b><span>Try-on as a brand ad</span></figcaption></figure><figure class="wide"><span class="fsw "><video src="assets/a-db.mp4" poster="assets/a-db_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Premium product ad</b><span>Eyewa · Desert Beauty</span></figcaption></figure><figure class=""><span class="fsw "><video src="assets/a-pp.mp4" poster="assets/a-pp_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Cinematic storytelling</b><span>Sri Mandir · Pitra Paksha</span></figcaption></figure><figure class=""><span class="fsw "><video src="assets/a-ak.mp4" poster="assets/a-ak_poster.jpg" muted loop playsinline autoplay preload="metadata"></video><button class="fsbtn mono">⛶ Full screen</button></span><figcaption><b>Animated film</b><span>Akari · The Light, anime</span></figcaption></figure></div></section>
 <section class="slide a3" data-part="How it works"><div class="hd"><div><span class="mono kick">How it works</span><h2>You write. It <em>guesses.</em></h2></div><p>The model fills every gap you leave with a guess, usually the most average one.</p></div>
 <div class="body how">
@@ -486,7 +488,7 @@ figcaption{font-size:19px;color:var(--mute);margin-top:10px;line-height:1.35}
   const TOTAL=slides.length;
   slides.forEach((s,i)=>{
     const top=document.createElement('div'); top.className='top';
-    top.innerHTML='<div class="lock"><img src="https://media.surgegrowth.io/m/org_32BUsbSNVqeiB0GM4mfw7arReAV/d9150a05cf4f4fd0a744f84ed4ca0268/preread-od-logo.png" alt="OpenDirector"><span class="x">×</span><img src="https://media.surgegrowth.io/m/org_32BUsbSNVqeiB0GM4mfw7arReAV/22f2220f84fa43b1a11ef374dd3aa9cc/preread-aylence-logo.png" alt="Aylence"></div><span class="mono meta">AI Basics · IIT Bombay · 06.12.2026</span>';
+    top.innerHTML='<div class="lock"><img src="https://media.surgegrowth.io/m/org_32BUsbSNVqeiB0GM4mfw7arReAV/d9150a05cf4f4fd0a744f84ed4ca0268/preread-od-logo.png" alt="OpenDirector"><span class="x">×</span><img src="https://media.surgegrowth.io/m/org_32BUsbSNVqeiB0GM4mfw7arReAV/22f2220f84fa43b1a11ef374dd3aa9cc/preread-aylence-logo.png" alt="Aylence"></div><span class="mono meta">AI Videos &amp; Discussion · IIT Bombay · 06.12.2026</span>';
     const foot=document.createElement('div'); foot.className='foot';
     foot.innerHTML='<span class="mono num"><b>'+String(i+1).padStart(2,'0')+'</b> / '+String(TOTAL).padStart(2,'0')+'</span><span class="bar"><i style="width:'+((i+1)/TOTAL*100)+'%"></i></span><span class="mono sect">'+(s.dataset.part||'')+'</span>';
     const g=document.createElement('div'); g.className='grain';
